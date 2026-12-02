@@ -4,6 +4,8 @@ from database.dao import DAO
 
 class Model:
     def __init__(self):
+        self._nodes = None
+        self._edges = None
         self.G = nx.Graph()
 
     def build_graph(self, year: int):
@@ -13,6 +15,17 @@ class Model:
         Quindi il grafo avrà solo i nodi che appartengono almeno ad una tratta, non tutti quelli disponibili.
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
+        self.G.clear()
+
+        self._nodes = DAO.get_stazioni(year)
+        self._edges = DAO.get_tratte(year)
+
+        self.G.add_nodes_from(self._nodes.values())
+
+        for arco in self._edges:
+            u = arco[0]
+            v = arco[1]
+            self.G.add_edge(u, v)
         # TODO
 
     def get_nodes(self):

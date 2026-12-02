@@ -1,11 +1,13 @@
 from database.DB_connect import DBConnect
+from model.stazione import Stazione
+from model.tratta import Tratta
 
 class DAO:
     """
         Implementare tutte le funzioni necessarie a interrogare il database.
         """
-
-    def get_stazioni(self, anno_soglia):
+    @staticmethod
+    def get_stazioni(anno_soglia):
         cnx = DBConnect.get_connection()
 
         if cnx is None:
@@ -39,7 +41,8 @@ class DAO:
             cursor.close()
             cnx.close()
 
-    def get_tratte(self):
+    @staticmethod
+    def get_tratte(anno_soglia):
         cnx = DBConnect.get_connection()
 
         if cnx is None:
@@ -49,16 +52,18 @@ class DAO:
 
         try:
             query = """
-                     
+                    SELECT t.id_stazione1 AS id1, t.id_stazione2 AS id2
+                    FROM tratta t
+                    WHERE t.anno <= %s
+                        AND t.id_stazione1 <> t.id_stazione2
                     """
 
-            cursor.execute(query)
+            cursor.execute(query, (anno_soglia,))
 
             lista = []
 
             for riga in cursor:
-                pass
-
+                lista.append(Tratta(**riga)) #lista di tuple Tratta [(1, 2), (1, 3), (2, 4), ...]
             return lista
 
         finally:
