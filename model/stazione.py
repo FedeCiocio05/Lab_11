@@ -13,5 +13,10 @@ class Stazione:
     def __repr__(self):
         return f"[{self.id}] {self.nome} ({self.localita})"
 
+    def __eq__(self, other):
+        if not isinstance(other, Stazione):
+            return NotImplemented
+        return self.id == other.id
+
     def __hash__(self):
         return hash(self.id)
